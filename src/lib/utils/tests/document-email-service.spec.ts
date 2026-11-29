@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import axios from 'axios'
 import type { Order } from '../../../payload-types'
 
@@ -64,6 +64,14 @@ describe('src/lib/utils/document-email-service unit tests', () => {
     createdAt: '2026-11-23T12:00:00.000Z',
     updatedAt: '2026-11-23T12:00:00.000Z',
   }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
 
   describe('API_CONFIG', () => {
     it('provides sensible defaults and configuration fields', () => {
@@ -176,8 +184,8 @@ describe('src/lib/utils/document-email-service unit tests', () => {
           adminEmail: 'admin-orders@thestore.com',
         })
 
-        expect(mockResendSend).toHaveBeenCalledTimes(3)
-        const sendArgs = mockResendSend.mock.calls[2][0]
+        expect(mockResendSend).toHaveBeenCalledTimes(1)
+        const sendArgs = mockResendSend.mock.calls[0][0]
         expect(sendArgs.to).toBe('admin-orders@thestore.com')
         expect(sendArgs.subject).toContain('ORD-UNIT-101')
         expect(sendArgs.react).toBeTruthy()
