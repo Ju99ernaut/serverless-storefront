@@ -25,9 +25,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAuthModalOpen(true)
   }, [])
 
-  const signOut = useCallback(() => {
+  const signOut = useCallback(async () => {
     try {
-      neonAuthClient.signOut().catch(() => {})
+      await neonAuthClient.signOut().catch(() => {})
     } catch {}
     queryClient.removeQueries({ queryKey: ['storefront-orders'] })
     queryClient.removeQueries({ queryKey: ['storefront-billing-details'] })

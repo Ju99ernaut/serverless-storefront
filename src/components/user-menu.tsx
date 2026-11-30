@@ -147,7 +147,7 @@ export default function UserMenu({ className = '' }: UserMenuProps) {
           />
 
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => signOut()} variant="destructive">
+          <DropdownMenuItem onClick={signOut} variant="destructive">
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span>Log out</span>
           </DropdownMenuItem>
