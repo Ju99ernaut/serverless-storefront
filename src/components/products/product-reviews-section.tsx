@@ -19,6 +19,7 @@ import { Skeleton } from '../ui/skeleton'
 import { Textarea } from '../ui/textarea'
 import { toast } from '../ui/toast'
 import type { Product, Review } from '@/payload-types'
+import posthog from 'posthog-js'
 
 const reviewSchema = z.object({
   rating: z.number().min(1, { message: 'Please select a rating.' }).max(5),
@@ -74,7 +75,13 @@ export function ProductReviewsSection({
         variantSize: activeVariant?.size ?? undefined,
         variantColor: activeVariant?.color ?? undefined,
       }),
-    onSuccess: async (res) => {
+    onSuccess: async (res, values) => {
+      posthog.capture('product_review_submitted', {
+        product_id: String(product.id),
+        product_slug: product.slug,
+        rating: values.rating,
+        has_variant: Boolean(activeVariant),
+      })
       queryClient.setQueryData<ProductDetailResponse>(
         storefrontQueryKeys.productDetail(product.slug),
         (prev) =>
