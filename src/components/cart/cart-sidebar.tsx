@@ -31,6 +31,7 @@ import {
 import { neonAuthClient } from '@/lib/auth-client'
 import type { Order } from '@/payload-types'
 import { calculateDeliveryFee } from '@/lib/utils/delivery-fee'
+import posthog from 'posthog-js'
 
 interface CartSidebarProps {
   isOpen: boolean
@@ -162,6 +163,10 @@ const CartSidebar = ({
       openAuthModal('checkout')
       return
     }
+    posthog.capture('checkout_started', {
+      item_count: totalItemCount,
+      cart_value_cents: grandTotal,
+    })
     setStep('checkout')
   }
 
@@ -225,6 +230,11 @@ const CartSidebar = ({
     },
     onSuccess: async (data) => {
       if ('pollUrl' in data && data.pendingPayment) {
+        posthog.capture('payment_initiated', {
+          payment_provider: data.mobileMethod,
+          payment_option: checkoutForm.getValues('paymentOption'),
+          total_cents: grandTotal,
+        })
         setPendingMobilePayment(data)
         setMobilePaymentStatus('sent')
         setStep('mobile_payment')
@@ -245,6 +255,13 @@ const CartSidebar = ({
       }
 
       const currentValues = checkoutForm.getValues()
+
+      posthog.capture('order_confirmed', {
+        payment_option: currentValues.paymentOption,
+        fulfillment_method: selectedPaymentMeta.fulfillmentMethod,
+        item_count: totalItemCount,
+        total_cents: grandTotal,
+      })
 
       setOrderResult({
         success: true,
@@ -357,6 +374,15 @@ const CartSidebar = ({
       if (data.paid) {
         const currentValues = checkoutForm.getValues()
         const orderDoc = data.order
+        const completedTotal = orderDoc?.totals?.grandTotal ?? grandTotal
+
+        posthog.capture('payment_completed', {
+          payment_provider: pendingMobilePayment?.mobileMethod ?? 'paynow',
+          payment_option: currentValues.paymentOption,
+          fulfillment_method: orderDoc?.fulfillmentMethod ?? selectedPaymentMeta.fulfillmentMethod,
+          item_count: totalItemCount,
+          total_cents: completedTotal,
+        })
         const walletLabel =
           pendingMobilePayment?.mobileMethod === 'ecocash'
             ? 'EcoCash'

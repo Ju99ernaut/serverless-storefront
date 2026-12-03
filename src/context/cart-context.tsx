@@ -22,6 +22,7 @@ import {
   type CatalogResponse,
 } from './query-keys'
 import { neonAuthClient } from '@/lib/auth-client'
+import posthog from 'posthog-js'
 import type { Product } from '@/payload-types'
 
 const GUEST_CART_STORAGE_KEY = 'the_store_guest_cart_v1'
@@ -240,6 +241,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
             imageUrl: primaryImage,
           },
         ]
+      })
+
+      posthog.capture('product_added_to_cart', {
+        product_id: String(liveProd.id),
+        product_slug: liveProd.slug,
+        variant_sku: sku,
+        quantity: Math.min(available, qtyToAdd),
+        unit_price_cents: unitPrice,
       })
 
       setTimeout(() => {

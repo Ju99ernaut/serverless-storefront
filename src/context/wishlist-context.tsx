@@ -19,6 +19,7 @@ import {
 } from '../lib/payload-sdk'
 import { CACHE_TIMES, storefrontQueryKeys } from './query-keys'
 import { neonAuthClient } from '@/lib/auth-client'
+import posthog from 'posthog-js'
 import { toast } from '../components/ui/toast'
 
 interface WishlistContextValue {
@@ -164,12 +165,20 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
   const toggleWishlist = useCallback(
     async (product: Product) => {
+      const wasWishlisted = wishlistSlugs.includes(product.slug)
+      const event = wasWishlisted ? 'wishlist_item_removed' : 'wishlist_item_added'
+      const properties = {
+        product_id: String(product.id),
+        product_slug: product.slug,
+      }
+
       if (!user) {
         setGuestWishlist((prev) =>
           prev.includes(product.slug)
             ? prev.filter((s) => s !== product.slug)
             : [...prev, product.slug],
         )
+        posthog.capture(event, properties)
         return
       }
 
@@ -181,11 +190,12 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
             slug: product.slug,
           },
         })
+        posthog.capture(event, properties)
       } catch {
         // Handled by mutation onError rollback + toast
       }
     },
-    [user, toggleWishlistMutateAsync],
+    [user, wishlistSlugs, toggleWishlistMutateAsync],
   )
 
   const value = useMemo(

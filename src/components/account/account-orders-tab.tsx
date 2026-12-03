@@ -27,6 +27,7 @@ import { Skeleton } from '../ui/skeleton'
 import { toast } from '../ui/toast'
 import { neonAuthClient } from '@/lib/auth-client'
 import type { Order } from '@/payload-types'
+import posthog from 'posthog-js'
 
 const STATUS_BADGE_MAP: Record<
   Order['orderStatus'],
@@ -58,7 +59,10 @@ export function AccountOrdersTab() {
       setGeneratingKey(`${orderId}:${documentType}`)
       return generateOrderDocumentViaSdk({ orderId, documentType })
     },
-    onSuccess: async (res) => {
+    onSuccess: async (res, variables) => {
+      posthog.capture('order_document_generated', {
+        document_type: variables.documentType.toLowerCase(),
+      })
       await queryClient.invalidateQueries({
         queryKey: storefrontQueryKeys.orders(user?.id || user?.email),
       })
@@ -92,6 +96,11 @@ export function AccountOrdersTab() {
       deliveryFailed?: boolean
     }) => updateOrderStatusViaSdk({ orderId, nextStatus, deliveryFailed }),
     onSuccess: async (res, variables) => {
+      if (variables.nextStatus === 'CANCELLED') {
+        posthog.capture('order_cancelled', {
+          delivery_failed: Boolean(variables.deliveryFailed),
+        })
+      }
       toast.add({
         type: 'success',
         description: `Order ${variables.orderId} updated to "${variables.nextStatus}". ${

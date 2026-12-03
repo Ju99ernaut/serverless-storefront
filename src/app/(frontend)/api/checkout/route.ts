@@ -8,6 +8,7 @@ import {
   type CheckoutWorkflowInput,
 } from '@/workflows/checkout-workflow'
 import { calculateDeliveryFee } from '@/lib/utils/delivery-fee'
+import { logCheckoutLifecycle } from '../../../../../instrumentation'
 
 export async function POST(request: NextRequest) {
   try {
@@ -47,6 +48,12 @@ export async function POST(request: NextRequest) {
     const resolvedPaymentOption = paymentOption || 'pay_and_delivery'
     const optionMeta =
       PAYMENT_OPTIONS.find((opt) => opt.id === resolvedPaymentOption) || PAYMENT_OPTIONS[0]
+
+    logCheckoutLifecycle('checkout request accepted', {
+      payment_option: resolvedPaymentOption,
+      fulfillment_method: optionMeta.fulfillmentMethod,
+      item_count: items.length,
+    })
 
     // Express Mobile Payments via Paynow (EcoCash / InnBucks) or Redirect:
     // Initiate mobile push immediately so we can return instructions & pollUrl to the user
@@ -100,6 +107,11 @@ export async function POST(request: NextRequest) {
         )
       }
 
+      logCheckoutLifecycle('paynow payment initialized', {
+        payment_option: resolvedPaymentOption,
+        mobile_method: mobileMethod,
+      })
+
       await start(executeDurableCheckoutWorkflow, [
         {
           idempotencyKey,
@@ -144,6 +156,11 @@ export async function POST(request: NextRequest) {
         { status: 202 },
       )
     }
+
+    logCheckoutLifecycle('checkout workflow dispatch requested', {
+      payment_option: resolvedPaymentOption,
+      fulfillment_method: optionMeta.fulfillmentMethod,
+    })
 
     await start(executeDurableCheckoutWorkflow, [
       {
