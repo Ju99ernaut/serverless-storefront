@@ -179,7 +179,7 @@ const SideBar = ({ isOpen, onClose, activeFilter, onSelectFilter }: SideBarProps
                     <BreadcrumbLink
                       onClick={(ev) => handleBreadcrumbClick(ev, idx)}
                       className={cn(
-                        'cursor-pointer text-xs transition-colors hover:text-foreground',
+                        'cursor-pointer text-sm transition-colors hover:text-foreground',
                         idx === breadcrumbs.length - 1
                           ? 'text-foreground'
                           : 'text-muted-foreground',
