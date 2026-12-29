@@ -264,7 +264,7 @@ sequenceDiagram
         Workflow->>Workflow: sleep(paymentWaitTimeout default 5m)
     end
 
-    Note over Workflow: First terminal result wins Promise.race; AbortController cancels polling
+    Note over Workflow: First terminal result wins Promise.race, and AbortController cancels polling
     alt Payment authorized (PAID)
         Workflow->>Workflow: processPaymentTransactionStep (PAID)
         Workflow->>Workflow: createOrderAndDocumentsStep (ZIMRA, PDFs, email, order)
