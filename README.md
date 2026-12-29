@@ -7,7 +7,7 @@ A serverless apparel storefront built with Next.js App Router, Payload CMS, Neon
 ## Features
 
 - **Integer Cents Pricing & Calculations**: All product prices (`price`, `compareAtPrice`, `priceOverride`), line items, 8% tax, `$12.00` courier delivery (`1200` cents), and order totals are calculated and stored in integer cents, then formatted to dollars (`$XX.XX`) across the UI and ComposeIt template payloads.
-- **Durable Checkout & Fulfillment Workflows** (`src/workflows/`):
+- **Durable Checkout & Fulfillment Workflows** (`src/workflows/` — see [Workflow Documentation & Flow Diagrams](docs/workflows.md)):
   - **`pay_and_delivery` & `pay_then_collect`**: Reserve stock upfront and wait for payment within a configurable timeout (`WORKFLOW_PAYMENT_WAIT_TIMEOUT`, default `30m`), releasing stock on failure or timeout. Once paid, send the invoice/receipt email and wait on admin/fulfillment hooks (`READY_FOR_COLLECTION`, `OUT_FOR_DELIVERY`, `COMPLETED`, `CANCELLED`).
   - **`pay_on_collection`**: Reserves stock for a configurable window (`WORKFLOW_PAY_ON_COLLECTION_TIMEOUT`, default `8h`) until collected (commits stock & marks paid) or cancelled/expired (releases stock).
   - **`pay_on_delivery`**: Reserves stock for a configurable window (`WORKFLOW_PAY_ON_DELIVERY_TIMEOUT`, default `24h`) until delivered (commits stock & marks paid) or delivery failure / expiry (releases stock).
